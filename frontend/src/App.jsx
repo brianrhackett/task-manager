@@ -21,6 +21,19 @@ export default function App() {
             console.error(error);
         }
     };
+	
+	const deleteTask = async (id) => {
+		try {
+			await api.delete(`/tasks/${id}`);
+
+			setTasks(
+				tasks.filter(task => task.id !== id)
+			);
+
+		} catch (error) {
+			console.error(error);
+		}
+	};
 
 	const addTask = (task) => {
 		setTasks([task, ...tasks]);
@@ -45,20 +58,7 @@ export default function App() {
 			console.error(error);
 		}
 	};
-	
-	const deleteTask = async (id) => {
-		try {
-			await api.delete(`/tasks/${id}`);
 
-			setTasks(
-				tasks.filter(task => task.id !== id)
-			);
-
-		} catch (error) {
-			console.error(error);
-		}
-	};
-	
 	const [filter, setFilter] = useState("all");
 
 	const [filters, setFilters] = useState({
@@ -75,7 +75,7 @@ export default function App() {
 
 		return matchesStatus && matchesPriority;
 	});
-
+	
     return (
         <div className="max-w-5xl mx-auto p-8">
             <h1 className="text-3xl font-bold mb-6">
@@ -138,8 +138,13 @@ export default function App() {
 					lg:grid-cols-3 
 					gap-4
 				">
+					{filteredTasks.length === 0 && (
+						<div className="text-center text-gray-500">
+							No tasks match your filters.
+						</div>
+					)}
 					{filteredTasks.map((task) => (
-						<TaskCard key={task.id} task={task} />
+						<TaskCard key={task.id} task={task} updateStatus={updateStatus} deleteTask={deleteTask} />
 					))}
 				</div>
             </div>
@@ -175,6 +180,7 @@ export default function App() {
 
 				</div>
 			)}
+			
         </div>
     );
 }

@@ -1,10 +1,25 @@
-export default function TaskCard({ task }) {
+import { useEffect, useState } from 'react';
+import ConfirmModal from './ConfirmModal';
+import api from './../services/api';
+
+export default function TaskCard({ task, updateStatus, deleteTask }) {
 	
 	const priorityStyles = {
 		high: 'bg-red-100 text-red-800',
 		medium: 'bg-yellow-100 text-yellow-800',
 		low: 'bg-green-100 text-green-800',
 	};
+	
+	const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+	const [taskToDelete, setTaskToDelete] = useState(null);
+	
+	const handleDeleteConfirm = () => {
+		deleteTask(task.id);
+
+		setDeleteModalOpen(false);
+		setTaskToDelete(null);
+	};
+	
 	
 	return (
 		<div
@@ -53,13 +68,22 @@ export default function TaskCard({ task }) {
 
 
 				<button
-					onClick={() => deleteTask(task.id)}
+					onClick={() => {
+						setDeleteModalOpen(true);
+					}}
 					className="bg-red-500 text-white px-3 py-2 rounded"
 				>
 					Delete
 				</button>
 
 			</div>
+			
+			<ConfirmModal
+				isOpen={deleteModalOpen}
+				onClose={() => setDeleteModalOpen(false)}
+				onConfirm={handleDeleteConfirm}
+				task={task}
+			/>
 		</div>
 	)
 }
