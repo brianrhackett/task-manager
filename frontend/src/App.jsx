@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api from './services/api';
 import TaskForm from './components/TaskForm';
 import DashboardCards from './components/DashboardCards';
+import TaskCard from './components/TaskCard';
 
 export default function App() {
     const [tasks, setTasks] = useState([]);
@@ -58,11 +59,22 @@ export default function App() {
 		}
 	};
 	
-	const priorityStyles = {
-		high: 'bg-red-100 text-red-800',
-		medium: 'bg-yellow-100 text-yellow-800',
-		low: 'bg-green-100 text-green-800',
-	};
+	const [filter, setFilter] = useState("all");
+
+	const [filters, setFilters] = useState({
+		status: "all",
+		priority: "all",
+		search: ""
+	});
+	const filteredTasks = tasks.filter((task) => {
+		const matchesStatus =
+			filters.status === "all" || task.status === filters.status;
+
+		const matchesPriority =
+			filters.priority === "all" || task.priority === filters.priority;
+
+		return matchesStatus && matchesPriority;
+	});
 
     return (
         <div className="max-w-5xl mx-auto p-8">
@@ -79,69 +91,57 @@ export default function App() {
 				+ Add Task
 			</button>
             
+			
+			<div className="flex gap4 my-4 bg-gray">
+				<select
+					value={filters.status}
+					onChange={(e) =>
+						setFilters({
+							...filters,
+							status: e.target.value,
+						})
+					}
+					className="mx-3"
+				>
+					<option value="all">All Statuses</option>
+					<option value="todo">To Do</option>
+					<option value="in-progress">In Progress</option>
+					<option value="done">Done</option>
+				</select>
+				
+				<select
+					value={filters.priority}
+					onChange={(e) =>
+						setFilters({
+							...filters,
+							priority: e.target.value,
+						})
+					}
+					className="mx-3"
+				>
+					<option value="all">All Priorities</option>
+					<option value="high">High</option>
+					<option value="medium">Medium</option>
+					<option value="low">Low</option>
+				</select>
+			</div>
+			
 			<div className="bg-white shadow rounded-lg p-6">
                 <h2 className="text-xl font-semibold mb-4">
                     Tasks
                 </h2>	
 				
-                <ul className="space-y-3">
-					{tasks.map((task) => (
-						<li
-							key={task.id}
-							className="border rounded-lg p-4 flex justify-between items-center"
-						>
-							<div>
-								<div className="font-medium text-lg">
-									{task.title}
-								</div>
-
-								<div className="text-sm text-gray-500">
-									{task.description}
-								</div>
-
-								<div className="mt-2 text-sm">
-									Priority: 
-									<span 
-										className={`px-2 py-1 rounded-full text-sm font-bold mx-2 ${priorityStyles[task.priority]}`}>
-										{task.priority}
-									</span>
-								</div>
-							</div>
-
-							<div className="flex items-center gap-3">
-
-								<select
-									value={task.status}
-									onChange={(e) =>
-										updateStatus(task.id, e.target.value)
-									}
-									className="border rounded p-2"
-								>
-									<option value="todo">
-										Todo
-									</option>
-
-									<option value="in_progress">
-										In Progress
-									</option>
-
-									<option value="done">
-										Done
-									</option>
-								</select>
-
-
-								<button
-									onClick={() => deleteTask(task.id)}
-									className="bg-red-500 text-white px-3 py-2 rounded"
-								>
-									Delete
-								</button>
-
-							</div>
-						</li>
+                <div className="
+					grid 
+					grid-cols-1 
+					md:grid-cols-2 
+					lg:grid-cols-3 
+					gap-4
+				">
+					{filteredTasks.map((task) => (
+						<TaskCard key={task.id} task={task} />
 					))}
-				</ul>
+				</div>
             </div>
 			{showModal && (
 				<div className="fixed inset-0 bg-black/50 flex items-center justify-center">
